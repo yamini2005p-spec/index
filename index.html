@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberSecure Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    background: #0f172a;
+    color: white;
+}
+
+header {
+    background: #111827;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #00ffcc;
+}
+
+header h1 {
+    color: #00ffcc;
+}
+
+button {
+    background: #00ffcc;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #00ccaa;
+}
+
+.container {
+    padding: 30px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px #00ffcc33;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+.card h3 {
+    margin: 0;
+    color: #00ffcc;
+}
+
+.profile {
+    margin-top: 30px;
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+input {
+    padding: 10px;
+    margin: 5px;
+    border-radius: 5px;
+    border: none;
+}
+
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.auth-box {
+    background: #1e293b;
+    padding: 40px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 0 20px #00ffcc55;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="authSection" class="auth-container">
+    <div class="auth-box">
+        <h2>🔐 CyberSecure Login</h2>
+        <input id="username" placeholder="Username"><br>
+        <input id="password" type="password" placeholder="Password"><br>
+        <button onclick="login()">Login</button>
+        <p id="authMessage"></p>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboardSection" class="hidden">
+    <header>
+        <h1>CyberSecure Dashboard</h1>
+        <button onclick="logout()">Logout</button>
+    </header>
+
+    <div class="container">
+
+        <div class="cards">
+            <div class="card">
+                <h3>🛡 Security Status</h3>
+                <p>System Protected</p>
+            </div>
+
+            <div class="card">
+                <h3>🔑 Active Sessions</h3>
+                <p>1 Active Device</p>
+            </div>
+
+            <div class="card">
+                <h3>📅 Last Login</h3>
+                <p id="lastLogin">Loading...</p>
+            </div>
+
+            <div class="card">
+                <h3>🔒 Encryption</h3>
+                <p>AES-256 Enabled</p>
+            </div>
+        </div>
+
+        <div class="profile">
+            <h2>👤 User Profile</h2>
+            <p><strong>Username:</strong> <span id="profileUsername"></span></p>
+            <p><strong>Email:</strong> <span id="profileEmail"></span></p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+const API = "http://localhost:5000";
+
+async function login() {
+    const res = await fetch(API + "/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            username: username.value,
+            password: password.value
+        })
+    });
+
+    const data = await res.json();
+
+    if (data.token) {
+        localStorage.setItem("token", data.token);
+        loadDashboard();
+    } else {
+        authMessage.innerText = data.error;
+    }
+}
+
+async function loadDashboard() {
+    const token = localStorage.getItem("token");
+
+    if (!token) return;
+
+    const res = await fetch(API + "/dashboard", {
+        headers: { "Authorization": token }
+    });
+
+    const data = await res.json();
+
+    if (data.username) {
+        authSection.classList.add("hidden");
+        dashboardSection.classList.remove("hidden");
+
+        profileUsername.innerText = data.username;
+        profileEmail.innerText = data.email;
+        lastLogin.innerText = new Date().toLocaleString();
+    }
+}
+
+function logout() {
+    localStorage.removeItem("token");
+    location.reload();
+}
+
+window.onload = loadDashboard;
+</script>
+
+</body>
+</html>
